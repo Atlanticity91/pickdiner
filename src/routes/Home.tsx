@@ -85,6 +85,7 @@ export function Home() {
                 <div className={styles.visitedInfo}>
                   <div className={styles.visitedName}>{restaurant.name}</div>
                 </div>
+                <div className={styles.check} />
               </button>
             ))}
           </div>

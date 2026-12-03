@@ -2,21 +2,23 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
 
+const _base = process.env.VITE_BASE ?? '/';
+
 // https://vite.dev/config/
 export default defineConfig({
-  base: process.env.VITE_BASE ?? '/',
+  base: _base,
   plugins: [
     react(),
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       injectRegister: 'inline',
       manifest: {
         name: 'Pick Diner',
         short_name: 'Pick Diner',
         description: 'Eat your way through Paris, one table at a time.',
         lang: 'en',
-        start_url: '/',
-        scope: '/',
+        start_url: _base,
+        scope: _base,
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#FFF8F6',
