@@ -1,5 +1,5 @@
 import type { ErrorEvent, Map as MapLibreMap, StyleSpecification } from 'maplibre-gl'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Protocol } from 'pmtiles'
 import * as maplibregl from 'maplibre-gl'
@@ -36,7 +36,7 @@ function createPinElement(status: PinStatus): HTMLDivElement {
   const el = document.createElement('div')
   el.className = `pin pin-${status}`
   el.style.cursor = 'pointer'
-  el.style.zIndex = '10'
+  el.style.zIndex = '50'
   return el
 }
 
@@ -80,6 +80,82 @@ export function MapView({
 
   const selectedRestaurant = restaurants?.find((r) => r.id === selectedId) ?? null
 
+  // --- Add markers ------------------------------------------------------------
+  const addMarkers = useCallback(
+    (map: MapLibreMap) => {
+      if (!restaurants || !visits) {
+        return
+      }
+
+      const doneIds = new Set(visits.map((v) => v.restaurantId))
+
+      // Remove old markers
+      const markers = markerRefs.current
+      markers.forEach((m) => m.remove())
+      markers.clear()
+
+      let focusMarker: maplibregl.Marker | null = null
+
+      for (const restaurant of restaurants) {
+        if (restaurant.latitude == null || restaurant.longitude == null) {
+          continue
+        }
+
+        // Apply filter
+        const isDone = doneIds.has(restaurant.id)
+        if (filter === 'done' && !isDone) continue
+        if (filter === 'todo' && isDone) continue
+
+        const status: PinStatus = isDone ? 'done' : 'todo'
+        const el = createPinElement(status)
+
+        const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
+          .setLngLat([restaurant.longitude, restaurant.latitude])
+          .addTo(map)
+
+        markerRefs.current.set(restaurant.id, marker)
+
+        el.addEventListener('click', (event: MouseEvent) => {
+          event.stopPropagation()
+          setSelectedId(restaurant.id)
+          onRestaurantSelect?.(restaurant.id)
+        })
+
+        if (focusId === restaurant.id) {
+          focusMarker = marker
+        }
+      }
+
+      // Show the selected location pin in picker mode
+      if (onLocationPick && selectedLocation) {
+        const pinEl = createPinElement('todo')
+        const pinMarker = new maplibregl.Marker({ element: pinEl, anchor: 'bottom' })
+          .setLngLat([selectedLocation.lng, selectedLocation.lat])
+          .addTo(map)
+        markerRefs.current.set('selected-location', pinMarker)
+      } else {
+        markerRefs.current.get('selected-location')?.remove()
+        markerRefs.current.delete('selected-location')
+      }
+
+      // Focus on the requested restaurant
+      if (focusId && focusMarker) {
+        const restaurant = restaurants.find((r) => r.id === focusId)
+        if (restaurant) {
+          map.easeTo({
+            center: [restaurant.longitude!, restaurant.latitude!],
+            zoom: 15,
+            duration: 1000,
+          })
+          queueMicrotask(() => setSelectedId(focusId))
+        }
+      } else if (focusId && !focusMarker) {
+        setLoadError("This restaurant doesn't have a location on the map.")
+      }
+    },
+    [restaurants, visits, filter, focusId, onRestaurantSelect, selectedLocation, onLocationPick],
+  )
+
   // --- Map initialisation -------------------------------------------------
   useEffect(() => {
     if (!containerRef.current) {
@@ -106,6 +182,7 @@ export function MapView({
 
     map.on('load', () => {
       setLoadError(null)
+      addMarkers(map)
     })
 
     map.on('error', (event: ErrorEvent) => {
@@ -128,82 +205,16 @@ export function MapView({
       map.remove()
       mapRef.current = null
     }
-  }, [latitude, longitude, onLocationPick, onRestaurantSelect, zoom])
+  }, [latitude, longitude, onLocationPick, onRestaurantSelect, zoom, addMarkers])
 
-  // --- Markers ------------------------------------------------------------
+  // Re-render markers when data changes
   useEffect(() => {
     const map = mapRef.current
     if (!map || !restaurants || !visits) {
       return
     }
-
-    const doneIds = new Set(visits.map((v) => v.restaurantId))
-
-    // Remove old markers
-    const markers = markerRefs.current
-    markers.forEach((m) => m.remove())
-    markers.clear()
-
-    let focusMarker: maplibregl.Marker | null = null
-
-    for (const restaurant of restaurants) {
-      if (restaurant.latitude == null || restaurant.longitude == null) {
-        continue
-      }
-
-      // Apply filter
-      const isDone = doneIds.has(restaurant.id)
-      if (filter === 'done' && !isDone) continue
-      if (filter === 'todo' && isDone) continue
-
-      const status: PinStatus = isDone ? 'done' : 'todo'
-      const el = createPinElement(status)
-
-      const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
-        .setLngLat([restaurant.longitude, restaurant.latitude])
-        .addTo(map)
-
-      markerRefs.current.set(restaurant.id, marker)
-
-      el.addEventListener('click', (event: MouseEvent) => {
-        event.stopPropagation()
-        setSelectedId(restaurant.id)
-        onRestaurantSelect?.(restaurant.id)
-      })
-
-      if (focusId === restaurant.id) {
-        focusMarker = marker
-      }
-    }
-
-    // Show the selected location pin in picker mode
-    if (onLocationPick && selectedLocation) {
-      const pinEl = createPinElement('todo')
-      const pinMarker = new maplibregl.Marker({ element: pinEl, anchor: 'bottom' })
-        .setLngLat([selectedLocation.lng, selectedLocation.lat])
-        .addTo(map)
-      markerRefs.current.set('selected-location', pinMarker)
-    } else {
-      // Remove any stale selected-location marker
-      markerRefs.current.get('selected-location')?.remove()
-      markerRefs.current.delete('selected-location')
-    }
-
-    // Focus on the requested restaurant
-    if (focusId && focusMarker) {
-      const restaurant = restaurants.find((r) => r.id === focusId)
-      if (restaurant) {
-        map.easeTo({
-          center: [restaurant.longitude!, restaurant.latitude!],
-          zoom: 15,
-          duration: 1000,
-        })
-        queueMicrotask(() => setSelectedId(focusId))
-      }
-    } else if (focusId && !focusMarker) {
-      setLoadError("This restaurant doesn't have a location on the map.")
-    }
-  }, [restaurants, visits, filter, focusId, onRestaurantSelect, selectedLocation, onLocationPick])
+    addMarkers(map)
+  }, [addMarkers, restaurants, visits])
 
   return (
     <div className={[styles.map, loadError ? styles.mapError : ''].filter(Boolean).join(' ')}>

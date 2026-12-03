@@ -11,6 +11,7 @@
   width: 100%;
   height: 100%;
   touch-action: none;
+  position: relative;
 }
 
 .mapError {
@@ -55,10 +56,11 @@
 
 /* Pin markers: circle on a small triangle with a white centre dot */
 .pin {
-  position: relative;
-  width: 24px;
-  height: 24px;
-  z-index: 10;
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  z-index: 50;
+  pointer-events: auto;
 }
 
 .pin::before {
@@ -69,19 +71,19 @@
   transform: translateX(-50%);
   width: 0;
   height: 0;
-  border-left: 7px solid transparent;
-  border-right: 7px solid transparent;
-  border-top: 12px solid currentColor;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 16px solid currentColor;
 }
 
 .pin::after {
   content: '';
   position: absolute;
-  top: 5px;
+  top: 6px;
   left: 50%;
   transform: translateX(-50%);
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: #ffffff;
   border: 2px solid currentColor;
@@ -97,12 +99,12 @@
 
 .pin.done.pin-selected {
   color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(214, 51, 108, 0.3);
+  box-shadow: 0 0 0 4px rgba(214, 51, 108, 0.3);
 }
 
 .pin.todo.pin-selected {
   color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(214, 51, 108, 0.3);
+  box-shadow: 0 0 0 4px rgba(214, 51, 108, 0.3);
 }
 
 /* Bottom card */
