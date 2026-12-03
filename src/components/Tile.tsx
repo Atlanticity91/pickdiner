@@ -69,6 +69,8 @@ export function Tile({ restaurant, done, width = 96, height = 96, showCaption = 
         ) : (
           <div className={styles.fallback} style={{ background: fallback }} />
         )}
+        {!done && <div className={styles.emptyCircle} />}
+        {done && <div className={styles.check} />}
       </div>
       {showCaption && <figcaption className={styles.caption}>{restaurant.name}</figcaption>}
     </figure>
