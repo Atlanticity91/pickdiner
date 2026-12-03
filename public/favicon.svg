@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pick Diner">
+  <rect width="64" height="64" rx="14" fill="#D6336C" />
+  <g fill="#FFFFFF">
+    <rect x="21.8" y="12.8" width="2.4" height="17" rx="1.2" />
+    <rect x="26" y="12.8" width="2.4" height="17" rx="1.2" />
+    <rect x="30.2" y="12.8" width="2.4" height="17" rx="1.2" />
+    <rect x="21.4" y="26.9" width="11.6" height="5.1" rx="1.9" />
+    <rect x="24.5" y="31.4" width="4.5" height="21" rx="2.2" />
+    <path d="M37.4 12.8 L42 17.3 L42 30.1 L37.4 30.1 Z" />
+    <rect x="37.4" y="30.1" width="4.5" height="22.3" rx="2.2" />
+  </g>
+</svg>
