@@ -36,6 +36,7 @@ function createPinElement(status: PinStatus): HTMLDivElement {
   const el = document.createElement('div')
   el.className = `pin pin-${status}`
   el.style.cursor = 'pointer'
+  el.style.zIndex = '10'
   return el
 }
 
@@ -54,6 +55,8 @@ type MapViewProps = {
   zoom?: number
   /** Fired when the user taps the map to place a pin (picker mode) */
   onLocationPick?: (lngLat: { lng: number; lat: number }) => void
+  /** Selected location pin for picker mode */
+  selectedLocation?: { lng: number; lat: number }
 }
 
 export function MapView({
@@ -64,6 +67,7 @@ export function MapView({
   latitude = 48.8566,
   zoom = 12,
   onLocationPick,
+  selectedLocation,
 }: MapViewProps) {
   const mapRef = useRef<MapLibreMap | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -172,6 +176,19 @@ export function MapView({
       }
     }
 
+    // Show the selected location pin in picker mode
+    if (onLocationPick && selectedLocation) {
+      const pinEl = createPinElement('todo')
+      const pinMarker = new maplibregl.Marker({ element: pinEl, anchor: 'bottom' })
+        .setLngLat([selectedLocation.lng, selectedLocation.lat])
+        .addTo(map)
+      markerRefs.current.set('selected-location', pinMarker)
+    } else {
+      // Remove any stale selected-location marker
+      markerRefs.current.get('selected-location')?.remove()
+      markerRefs.current.delete('selected-location')
+    }
+
     // Focus on the requested restaurant
     if (focusId && focusMarker) {
       const restaurant = restaurants.find((r) => r.id === focusId)
@@ -181,14 +198,12 @@ export function MapView({
           zoom: 15,
           duration: 1000,
         })
-        // Defer state update to avoid cascading renders within the effect
         queueMicrotask(() => setSelectedId(focusId))
       }
     } else if (focusId && !focusMarker) {
-      // Focus restaurant has no coordinates or is filtered out
       setLoadError("This restaurant doesn't have a location on the map.")
     }
-  }, [restaurants, visits, filter, focusId, onRestaurantSelect])
+  }, [restaurants, visits, filter, focusId, onRestaurantSelect, selectedLocation, onLocationPick])
 
   return (
     <div className={[styles.map, loadError ? styles.mapError : ''].filter(Boolean).join(' ')}>

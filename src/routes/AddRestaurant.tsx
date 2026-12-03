@@ -277,6 +277,11 @@ export function AddRestaurant() {
               latitude={latitude ?? 48.8566}
               zoom={13}
               onLocationPick={handleLocationPick}
+              selectedLocation={
+                latitude !== null && longitude !== null
+                  ? { lng: longitude, lat: latitude }
+                  : undefined
+              }
             />
           </div>
           {latitude !== null && longitude !== null && (

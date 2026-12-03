@@ -136,11 +136,7 @@ export function Gallery() {
                     {strings.city} {formatArrondissement(restaurant.arrondissement)}
                   </div>
                 </div>
-                {!done ? (
-                  <div className={styles.emptyCircle} />
-                ) : (
-                  <div className={styles.check} />
-                )}
+                {!done ? <div className={styles.emptyCircle} /> : <div className={styles.check} />}
               </button>
             )
           })
