@@ -1,0 +1,71 @@
+.box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-chip);
+  background: var(--item-box-gradient);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.55),
+    0 6px 14px rgba(120, 60, 80, 0.25);
+  color: #fff;
+  font-weight: 800;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+  transform: rotate(-6deg);
+  transition: transform 150ms ease;
+  cursor: pointer;
+}
+
+.box:hover {
+  transform: rotate(-6deg) scale(1.05);
+}
+
+.box:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.mark {
+  color: #fff;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+}
+
+/* Home card: 84px, ? 48px */
+.boxHome {
+  width: 84px;
+  height: 84px;
+  border-radius: var(--radius-card);
+}
+
+.markHome {
+  font-size: 3rem;
+}
+
+/* Pick header: 64px, ? 38px */
+.boxPick {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+}
+
+.markPick {
+  font-size: 2.375rem;
+}
+
+/* Opening screen: 160px, ? 96px, no rest rotation */
+.boxOpening {
+  width: 160px;
+  height: 160px;
+  border-radius: var(--radius-sheet);
+  transform: none;
+}
+
+.boxOpening:hover {
+  transform: none;
+}
+
+.markOpening {
+  font-size: 6rem;
+}

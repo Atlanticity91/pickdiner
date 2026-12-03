@@ -1,0 +1,88 @@
+.card {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.heading {
+  flex: 1;
+}
+
+.title {
+  font-size: 1.625rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin: 0 0 0.25rem 0;
+}
+
+.subtitle {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin: 0;
+  margin-top: 6px;
+}
+
+.boxIcon {
+  flex: none;
+}
+
+.section {
+  padding: 1rem 1.25rem;
+}
+
+.section + .section {
+  border-top: 1px solid var(--border);
+}
+
+.sectionTitle {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 0.75rem 0;
+}
+
+.chipGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0.625rem 0 1.375rem 0;
+}
+
+.districtGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.fullWidthChip {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-chip);
+}
+
+.chipSquare {
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+}
+
+.pickCount {
+  padding: 0.75rem 1.25rem 1rem;
+  font-size: 0.8125rem;
+  color: var(--text);
+  text-align: center;
+  margin: 0;
+}
