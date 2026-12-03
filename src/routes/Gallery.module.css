@@ -148,30 +148,6 @@
   margin: 0.125rem 0 0 0;
 }
 
-.ck {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ckOff {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #fff;
-  border: 2px solid var(--border);
-}
-
 .empty {
   grid-column: 1 / -1;
   font-size: 0.875rem;

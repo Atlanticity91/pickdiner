@@ -102,8 +102,30 @@
 }
 
 .openBox {
+  width: auto;
+  min-width: 140px;
+  height: 52px;
+  border-radius: var(--radius-cta);
+  border: 0;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 0 1.5rem;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 100ms ease;
   margin-left: auto;
-  flex: none;
+}
+
+.openBox:not(:disabled):hover {
+  background: var(--tint-text);
+}
+
+.openBox:not(:disabled):active {
+  transform: scale(0.97);
 }
 
 .sectionTitle {

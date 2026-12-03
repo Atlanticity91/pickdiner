@@ -136,7 +136,6 @@ export function Gallery() {
                     {strings.city} {formatArrondissement(restaurant.arrondissement)}
                   </div>
                 </div>
-                {done ? <div className={styles.ck} /> : <div className={styles.ckOff} />}
               </button>
             )
           })

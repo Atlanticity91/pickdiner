@@ -29,7 +29,7 @@ export const strings = {
     stillToTry: 'Still to try',
     pickTitle: "Can't decide?",
     pickText: 'Open the box and let fate pick your next table.',
-    openBox: 'Open the box',
+    openBox: 'Pick a Diner',
     viewDetails: 'View details',
     recentlyVisited: 'Recently visited',
     viewAll: 'View all',
