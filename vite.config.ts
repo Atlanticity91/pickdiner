@@ -43,8 +43,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,woff2,png,svg,ico}'],
+        globPatterns: ['**/*.{js,css,html,woff2,png,svg,ico}'],
         navigateFallback: `${_base}index.html`,
+        navigateFallbackDenyList : [ /\/map\//, /\.pmtiles$/ ],
         // CacheFirst route for the Paris PMTiles extract. The
         // workbox-range-requests plugin is intentionally not imported here
         // because workbox-core references `self` which breaks vitest config
