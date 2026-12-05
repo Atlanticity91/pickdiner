@@ -34,10 +34,14 @@ type PinStatus = 'done' | 'todo'
 
 function createPinElement(status: PinStatus): HTMLDivElement {
   const el = document.createElement('div')
-  el.className = `pin pin-${status}`
   el.style.position = 'absolute'
+  el.style.width = '32px'
+  el.style.height = '32px'
+  el.style.borderRadius = '50% 50% 50% 0'
+  el.style.transform = 'rotate(-45deg)'
   el.style.cursor = 'pointer'
   el.style.zIndex = '50'
+  el.style.background = status === 'done' ? '#e8577d' : '#9a9097'
   return el
 }
 
