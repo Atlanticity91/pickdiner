@@ -54,58 +54,15 @@
   color: var(--primary);
 }
 
-/* Pin markers: circle on a small triangle with a white centre dot */
+/* Pin markers: colored circles */
 .pin {
   position: absolute;
   width: 32px;
   height: 32px;
-  z-index: 50;
-  pointer-events: auto;
-  margin-bottom: 16px;
-}
-
-.pin::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 8px solid transparent;
-  border-right: 8px solid transparent;
-  border-top: 16px solid currentColor;
-}
-
-.pin::after {
-  content: '';
-  position: absolute;
-  top: 6px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 12px;
-  height: 12px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 2px solid currentColor;
-}
-
-.pin.done {
-  color: var(--accent);
-}
-
-.pin.todo {
-  color: var(--pin-off);
-}
-
-.pin.done.pin-selected {
-  color: var(--primary);
-  box-shadow: 0 0 0 4px rgba(214, 51, 108, 0.3);
-}
-
-.pin.todo.pin-selected {
-  color: var(--primary);
-  box-shadow: 0 0 0 4px rgba(214, 51, 108, 0.3);
+  z-index: 50;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 /* Bottom card */
@@ -159,7 +116,7 @@
 .cardContent {
   display: flex;
   gap: 0.75rem;
-  padding: 0.75rem 0.75rem 3.5rem;
+  padding: 0.75rem;
 }
 
 .cardPhoto {
@@ -309,7 +266,6 @@
   height: 72px;
   border-radius: var(--radius-tile);
   object-fit: cover;
-  object-position: center;
   flex: none;
 }
 
@@ -354,48 +310,14 @@
   max-width: 100%;
 }
 
-.cardChips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-}
-
-.cardChip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 24px;
-  padding: 0 0.625rem;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--card);
+.cardNote {
+  font-size: 0.8125rem;
   color: var(--muted);
-  font-size: 0.6875rem;
-  font-weight: 600;
+  line-height: 1.4;
+  margin: 0.25rem 0 0 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.cardDetails {
-  position: absolute;
-  bottom: 0.75rem;
-  right: 0.75rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0 1rem;
-  border: 0;
-  border-radius: var(--radius-button);
-  background: var(--primary);
-  color: var(--card);
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.2;
-  cursor: pointer;
-  transition: background-color 150ms ease;
-}
-
-.cardDetails:hover {
-  background: var(--tint-text);
+  max-width: 100%;
 }

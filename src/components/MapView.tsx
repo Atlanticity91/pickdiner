@@ -11,10 +11,8 @@ import styles from './MapView.module.css'
 maplibregl.addProtocol('pmtiles', new Protocol().tile)
 maplibregl.setWorkerUrl('/maplibre-gl-worker.mjs')
 
-const MAP_URL =
-  import.meta.env.VITE_MAP_URL ?? `${import.meta.env.BASE_URL ?? '/'}map/paris.pmtiles`
-
-const MAP_SAFE_URL = new URL( MAP_URL, window.location.origin ).toString( )
+const MAP_URL = `${import.meta.env.BASE_URL}map/paris.pmtiles`
+const MAP_SAFE_URL = `pmtiles://${new URL( MAP_URL, window.location.origin ).href }`
 
 const GLYPHS_URL = `${import.meta.env.BASE_URL ?? '/'}map/glyphs/{fontstack}/{range}.pbf`
 const SPRITE_URL = `${import.meta.env.BASE_URL ?? '/'}map/sprite`
@@ -24,7 +22,7 @@ const BASE_STYLE: StyleSpecification = {
   sources: {
     paris: {
       type: 'vector',
-      url: `pmtiles://${MAP_SAFE_URL}`,
+      url: MAP_SAFE_URL,
     },
   },
   glyphs: GLYPHS_URL,
