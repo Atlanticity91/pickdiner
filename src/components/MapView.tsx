@@ -34,9 +34,13 @@ type PinStatus = 'done' | 'todo'
 
 function createPinElement(status: PinStatus): HTMLDivElement {
   const el = document.createElement('div')
-  el.className = `pin pin-${status}`
-  el.style.cursor = 'pointer'
   el.style.position = 'absolute'
+  el.style.width = '32px'
+  el.style.height = '32px'
+  el.style.borderRadius = '50%'
+  el.style.background = status === 'done' ? '#e8577d' : '#9a9097'
+  el.style.border = '2px solid white'
+  el.style.cursor = 'pointer'
   el.style.zIndex = '100'
   return el
 }
@@ -102,7 +106,7 @@ export function MapView({
     })
 
     map.on('error', (event: ErrorEvent) => {
-      // Ignore individual tile errors - they're often transient
+      // Ignore individual tile load errors - they're often transient
       if (event.error?.message?.includes('Tile')) {
         return
       }
@@ -127,7 +131,7 @@ export function MapView({
     }
   }, [latitude, longitude, onLocationPick, onRestaurantSelect, zoom])
 
-  // --- Add/update markers -------------------------------------------------
+  // --- Add markers ------------------------------------------------------------
   const addMarkers = useCallback((map: MapLibreMap) => {
     if (!restaurants || !visits) {
       return
@@ -140,7 +144,7 @@ export function MapView({
     markerRefs.current.forEach((marker, id) => {
       if (id !== 'selected-location' && !currentIds.has(id)) {
         marker.remove()
-        markers.delete(id)
+        markerRefs.current.delete(id)
       }
     })
 
@@ -160,8 +164,6 @@ export function MapView({
       let marker = markerRefs.current.get(restaurant.id)
       if (marker) {
         marker.setLngLat([restaurant.longitude, restaurant.latitude])
-        const el = marker.getElement() as HTMLDivElement
-        el.className = `pin pin-${status}`
         continue
       }
 
