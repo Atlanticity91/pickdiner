@@ -34,12 +34,8 @@ type PinStatus = 'done' | 'todo'
 
 function createPinElement(status: PinStatus): HTMLDivElement {
   const el = document.createElement('div')
+  el.className = `pin pin-${status}`
   el.style.position = 'absolute'
-  el.style.width = '32px'
-  el.style.height = '32px'
-  el.style.borderRadius = '50%'
-  el.style.background = status === 'done' ? '#e8577d' : '#9a9097'
-  el.style.border = '2px solid white'
   el.style.cursor = 'pointer'
   el.style.zIndex = '50'
   el.style.transform = 'translate(-50%, -100%)'
@@ -77,69 +73,6 @@ export function MapView({
   const visits = useLiveQuery(() => db.visits.toArray())
 
   const selectedRestaurant = restaurants?.find((r) => r.id === selectedId) ?? null
-
-  // --- Add/update markers -------------------------------------------------
-  const updateMarkers = useCallback((map: MapLibreMap) => {
-    if (!restaurants || !visits) {
-      return
-    }
-
-    const doneIds = new Set(visits.map((v) => v.restaurantId))
-
-    // Remove old markers
-    markerRefs.current.forEach((el) => el.remove())
-    markerRefs.current.clear()
-
-    for (const restaurant of restaurants) {
-      if (restaurant.latitude == null || restaurant.longitude == null) {
-        continue
-      }
-
-      // Apply filter
-      const isDone = doneIds.has(restaurant.id)
-      if (filter === 'done' && !isDone) continue
-      if (filter === 'todo' && isDone) continue
-
-      const status: PinStatus = isDone ? 'done' : 'todo'
-      const el = createPinElement(status)
-
-      // Position marker using map.project()
-      const point = map.project([restaurant.longitude, restaurant.latitude])
-      el.style.left = (point.x - 16) + 'px'
-      el.style.top = (point.y - 32) + 'px'
-
-      containerRef.current!.appendChild(el)
-      markerRefs.current.set(restaurant.id, el)
-
-      el.addEventListener('click', (event: MouseEvent) => {
-        event.stopPropagation()
-        setSelectedId(restaurant.id)
-        onRestaurantSelect?.(restaurant.id)
-      })
-    }
-
-    // Show the selected location pin in picker mode
-    if (onLocationPick && selectedLocation) {
-      const pinEl = createPinElement('todo')
-      const point = map.project([selectedLocation.lng, selectedLocation.lat])
-      pinEl.style.left = (point.x - 16) + 'px'
-      pinEl.style.top = (point.y - 32) + 'px'
-      containerRef.current!.appendChild(pinEl)
-      markerRefs.current.set('selected-location', pinEl)
-    }
-
-    // Focus on the requested restaurant
-    if (focusId && focusId !== selectedId) {
-      const restaurant = restaurants.find((r) => r.id === focusId)
-      if (restaurant && restaurant.latitude != null && restaurant.longitude != null) {
-        map.easeTo({
-          center: [restaurant.longitude, restaurant.latitude],
-          zoom: 15,
-          duration: 1000,
-        })
-      }
-    }
-  }, [restaurants, visits, filter, focusId, onRestaurantSelect, selectedLocation, onLocationPick, selectedId])
 
   // --- Map initialisation -------------------------------------------------
   useEffect(() => {
@@ -194,7 +127,70 @@ export function MapView({
     }
   }, [latitude, longitude, onLocationPick, onRestaurantSelect, zoom])
 
-  // Re-render markers when data changes
+  // --- Add/update markers -------------------------------------------------
+  const updateMarkers = useCallback((map: MapLibreMap) => {
+    if (!restaurants || !visits || !containerRef.current) {
+      return
+    }
+
+    const doneIds = new Set(visits.map((v) => v.restaurantId))
+
+    // Remove old markers
+    markerRefs.current.forEach((el) => el.remove())
+    markerRefs.current.clear()
+
+    for (const restaurant of restaurants) {
+      if (restaurant.latitude == null || restaurant.longitude == null) {
+        continue
+      }
+
+      // Apply filter
+      const isDone = doneIds.has(restaurant.id)
+      if (filter === 'done' && !isDone) continue
+      if (filter === 'todo' && isDone) continue
+
+      const status: PinStatus = isDone ? 'done' : 'todo'
+      const el = createPinElement(status)
+
+      // Position marker using map.project()
+      const point = map.project([restaurant.longitude, restaurant.latitude])
+      el.style.left = (point.x - 16) + 'px'
+      el.style.top = (point.y - 32) + 'px'
+
+      containerRef.current.appendChild(el)
+      markerRefs.current.set(restaurant.id, el)
+
+      el.addEventListener('click', (event: MouseEvent) => {
+        event.stopPropagation()
+        setSelectedId(restaurant.id)
+        onRestaurantSelect?.(restaurant.id)
+      })
+    }
+
+    // Show the selected location pin in picker mode
+    if (onLocationPick && selectedLocation) {
+      const pinEl = createPinElement('todo')
+      const point = map.project([selectedLocation.lng, selectedLocation.lat])
+      pinEl.style.left = (point.x - 16) + 'px'
+      pinEl.style.top = (point.y - 32) + 'px'
+      containerRef.current.appendChild(pinEl)
+      markerRefs.current.set('selected-location', pinEl)
+    }
+
+    // Focus on the requested restaurant
+    if (focusId && focusId !== selectedId) {
+      const restaurant = restaurants.find((r) => r.id === focusId)
+      if (restaurant && restaurant.latitude != null && restaurant.longitude != null) {
+        map.easeTo({
+          center: [restaurant.longitude, restaurant.latitude],
+          zoom: 15,
+          duration: 1000,
+        })
+      }
+    }
+  }, [restaurants, visits, filter, focusId, onRestaurantSelect, selectedLocation, onLocationPick, selectedId])
+
+  // --- Map initialisation -------------------------------------------------
   useEffect(() => {
     const map = mapRef.current
     if (!map || !restaurants || !visits) {
@@ -202,6 +198,41 @@ export function MapView({
     }
     updateMarkers(map)
   }, [updateMarkers, restaurants, visits])
+
+  // Reposition markers when map moves/zooms
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !restaurants || !visits) {
+      return
+    }
+    map.on('move', () => {
+      if (!containerRef.current) return
+      const mapRect = map.getContainer().getBoundingClientRect()
+      const containerRect = containerRef.current.getBoundingClientRect()
+      const offsetX = containerRect.left - mapRect.left
+      const offsetY = containerRect.top - mapRect.top
+
+      markerRefs.current.forEach((el, id) => {
+        if (id === 'selected-location') return
+        const restaurant = restaurants.find((r) => r.id === id)
+        if (!restaurant || restaurant.latitude == null || restaurant.longitude == null) {
+          return
+        }
+        const point = map.project([restaurant.longitude, restaurant.latitude])
+        el.style.left = (point.x - 16 + offsetX) + 'px'
+        el.style.top = (point.y - 32 + offsetY) + 'px'
+      })
+
+      if (onLocationPick && selectedLocation) {
+        const pinEl = document.getElementById('pin-selected-location')
+        if (pinEl) {
+          const point = map.project([selectedLocation.lng, selectedLocation.lat])
+          pinEl.style.left = (point.x - 16 + offsetX) + 'px'
+          pinEl.style.top = (point.y - 32 + offsetY) + 'px'
+        }
+      }
+    })
+  }, [restaurants, visits, filter, selectedLocation, onLocationPick])
 
   return (
     <div className={[styles.map, loadError ? styles.mapError : ''].filter(Boolean).join(' ')}>
