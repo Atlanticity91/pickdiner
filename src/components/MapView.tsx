@@ -9,7 +9,11 @@ import { formatArrondissement } from '../utils/format'
 import styles from './MapView.module.css'
 
 maplibregl.addProtocol('pmtiles', new Protocol().tile)
-maplibregl.setWorkerUrl('/maplibre-gl-worker.mjs')
+
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+
+maplibregl.setWorkerUrl(workerUrl);
+//maplibregl.setWorkerUrl('/maplibre-gl-worker.mjs')
 
 const MAP_URL = `${import.meta.env.BASE_URL}map/paris.pmtiles`
 const MAP_SAFE_URL = `pmtiles://${new URL( MAP_URL, window.location.origin ).href }`
