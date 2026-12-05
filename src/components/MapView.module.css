@@ -61,6 +61,7 @@
   height: 32px;
   z-index: 50;
   pointer-events: auto;
+  margin-bottom: 16px;
 }
 
 .pin::before {
@@ -236,15 +237,163 @@
   position: absolute;
   bottom: 0.75rem;
   right: 0.75rem;
-  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
   padding: 0 1rem;
   border: 0;
   border-radius: var(--radius-button);
   background: var(--primary);
   color: var(--card);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
+  line-height: 1.2;
   cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.cardDetails:hover {
+  background: var(--tint-text);
+}
+
+/* Popup card - shown on top of map when a pin is clicked */
+.popupCard {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  width: 320px;
+  max-width: calc(100% - 40px);
+  padding: 0.75rem;
+  z-index: 100;
+  animation: slideUp 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.popupCard .closeCard {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--tint-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.closeCard:hover {
+  background: var(--track);
+}
+
+.cardContent {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+.cardPhoto {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-tile);
+  object-fit: cover;
+  object-position: center;
+  flex: none;
+}
+
+.cardPhotoFallback {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-tile);
+  background: var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  flex: none;
+}
+
+.cardInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.cardSubtitle {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 0 0 0.25rem 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.cardName {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  margin: 0 0 0.5rem 0;
+  line-height: 1.2;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.cardChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.cardChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 0 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cardDetails {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--primary);
+  color: var(--card);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 150ms ease;
 }
 
 .cardDetails:hover {
