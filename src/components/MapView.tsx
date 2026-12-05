@@ -34,7 +34,6 @@ type PinStatus = 'done' | 'todo'
 
 function createPinElement(status: PinStatus): HTMLDivElement {
   const el = document.createElement('div')
-  el.className = `pin pin-${status}`
   el.style.position = 'absolute'
   el.style.width = '32px'
   el.style.height = '32px'
@@ -197,7 +196,7 @@ export function MapView({
   // --- Map initialisation -------------------------------------------------
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !restaurants || !visits || !containerRef.current) {
+    if (!map || !restaurants || !visits) {
       return
     }
     updateMarkers(map)
