@@ -167,7 +167,7 @@ export function MapView({
       el.addEventListener('click', (event: MouseEvent) => {
         event.stopPropagation()
         setSelectedId(restaurant.id)
-        // Center map on the clicked restaurant
+        // Center map on clicked restaurant
         map.easeTo({
           center: [restaurant.longitude!, restaurant.latitude!],
           zoom: 15,
@@ -217,8 +217,8 @@ export function MapView({
     map.on('move', () => {
       const containerEl = containerRef.current
       if (!containerEl) return
-      const containerRect = containerEl.getBoundingClientRect()
       const mapRect = map.getContainer().getBoundingClientRect()
+      const containerRect = containerEl.getBoundingClientRect()
       const offsetX = containerRect.left - mapRect.left
       const offsetY = containerRect.top - mapRect.top
 
@@ -228,7 +228,7 @@ export function MapView({
         if (!restaurant || restaurant.latitude == null || restaurant.longitude == null) {
           return
         }
-        const point = map.project([restaurant.longitude!, restaurant.latitude!])
+        const point = map.project([restaurant.longitude, restaurant.latitude])
         el.style.left = (point.x - 16 + offsetX) + 'px'
         el.style.top = (point.y - 32 + offsetY) + 'px'
       })
@@ -263,7 +263,7 @@ export function MapView({
         </div>
       )}
       {selectedRestaurant && (
-        <div className={styles.bottomCard}>
+        <div className={styles.popupCard}>
           <button
             type="button"
             className={styles.closeCard}
