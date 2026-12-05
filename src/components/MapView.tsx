@@ -38,7 +38,6 @@ function createPinElement(status: PinStatus): HTMLDivElement {
   el.style.position = 'absolute'
   el.style.cursor = 'pointer'
   el.style.zIndex = '50'
-  el.style.transform = 'translate(-50%, -100%)'
   return el
 }
 
@@ -202,13 +201,14 @@ export function MapView({
   // Reposition markers when map moves/zooms
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !restaurants || !visits) {
+    if (!map || !restaurants || !visits || !containerRef.current) {
       return
     }
     map.on('move', () => {
-      if (!containerRef.current) return
+      const containerEl = containerRef.current
+      if (!containerEl) return
+      const containerRect = containerEl.getBoundingClientRect()
       const mapRect = map.getContainer().getBoundingClientRect()
-      const containerRect = containerRef.current.getBoundingClientRect()
       const offsetX = containerRect.left - mapRect.left
       const offsetY = containerRect.top - mapRect.top
 
