@@ -31,3 +31,4 @@ echo "Extracting ${TARGET} (max zoom ${MAX_ZOOM})..."
 pmtiles extract "${SOURCE}" "${TARGET}" --bbox="${BBOX}" --maxzoom="${MAX_ZOOM}"
 
 echo "Done: ${TARGET}"
+pause
