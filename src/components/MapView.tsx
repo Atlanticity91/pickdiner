@@ -5,7 +5,7 @@ import { Protocol } from 'pmtiles'
 import * as maplibregl from 'maplibre-gl'
 import { LIGHT, layers } from '@protomaps/basemaps'
 import { db } from '../db/db'
-import { formatArrondissement, formatPrice } from '../utils/format'
+import { formatArrondissement } from '../utils/format'
 import styles from './MapView.module.css'
 
 maplibregl.addProtocol('pmtiles', new Protocol().tile)
@@ -34,6 +34,7 @@ type PinStatus = 'done' | 'todo'
 
 function createPinElement(status: PinStatus): HTMLDivElement {
   const el = document.createElement('div')
+  el.className = `pin pin-${status}`
   el.style.position = 'absolute'
   el.style.width = '32px'
   el.style.height = '32px'
@@ -166,7 +167,12 @@ export function MapView({
       el.addEventListener('click', (event: MouseEvent) => {
         event.stopPropagation()
         setSelectedId(restaurant.id)
-        onRestaurantSelect?.(restaurant.id)
+        // Center map on the clicked restaurant
+        map.easeTo({
+          center: [restaurant.longitude!, restaurant.latitude!],
+          zoom: 15,
+          duration: 1000,
+        })
       })
     }
 
@@ -185,7 +191,7 @@ export function MapView({
       const restaurant = restaurants.find((r) => r.id === focusId)
       if (restaurant && restaurant.latitude != null && restaurant.longitude != null) {
         map.easeTo({
-          center: [restaurant.longitude, restaurant.latitude],
+          center: [restaurant.longitude!, restaurant.latitude!],
           zoom: 15,
           duration: 1000,
         })
@@ -222,7 +228,7 @@ export function MapView({
         if (!restaurant || restaurant.latitude == null || restaurant.longitude == null) {
           return
         }
-        const point = map.project([restaurant.longitude, restaurant.latitude])
+        const point = map.project([restaurant.longitude!, restaurant.latitude!])
         el.style.left = (point.x - 16 + offsetX) + 'px'
         el.style.top = (point.y - 32 + offsetY) + 'px'
       })
@@ -290,16 +296,7 @@ export function MapView({
                 )}
               </div>
               <h3 className={styles.cardName}>{selectedRestaurant.name}</h3>
-              <div className={styles.cardChips}>
-                {selectedRestaurant.cuisines.map((c: string) => (
-                  <span key={c} className={styles.cardChip}>
-                    {c}
-                  </span>
-                ))}
-                <span className={styles.cardChip}>
-                  {formatPrice(selectedRestaurant.priceLevel)}
-                </span>
-              </div>
+              <p className={styles.cardNote}>{selectedRestaurant.description}</p>
             </div>
           </div>
           <button
