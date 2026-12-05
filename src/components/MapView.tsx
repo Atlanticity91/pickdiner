@@ -205,10 +205,9 @@ export function MapView({
       return
     }
     map.on('move', () => {
-      const containerEl = containerRef.current
-      if (!containerEl) return
-      const containerRect = containerEl.getBoundingClientRect()
+      if (!containerRef.current) return
       const mapRect = map.getContainer().getBoundingClientRect()
+      const containerRect = containerRef.current.getBoundingClientRect()
       const offsetX = containerRect.left - mapRect.left
       const offsetY = containerRect.top - mapRect.top
 
